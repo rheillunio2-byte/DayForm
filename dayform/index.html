@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta name="description" content="DayForm — plan your time, build your routine. A private, offline-first daily scheduler." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='5' fill='%235a54e6'/%3E%3Crect x='7' y='8' width='3' height='8' rx='1.5' fill='%23fff'/%3E%3Crect x='10.5' y='6' width='3' height='10' rx='1.5' fill='%23fff' opacity='.75'/%3E%3Crect x='14' y='10' width='3' height='6' rx='1.5' fill='%23fff' opacity='.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -50,6 +52,11 @@
     <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.4 1-3 0 1.4.8 2.5 1.5 2.5z"/></symbol>
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   </svg>
 
@@ -75,6 +82,9 @@
         <button class="nav-item" data-page="meals" title="Meal Planner"><svg class="ic"><use href="#i-utensils"/></svg><span class="nav-text">Meal Planner</span></button>
         <button class="nav-item" data-page="habits" title="Habits and Routines"><svg class="ic"><use href="#i-repeat"/></svg><span class="nav-text">Habits &amp; Routines</span></button>
         <button class="nav-item" data-page="tasks" title="Tasks and Events"><svg class="ic"><use href="#i-check-square"/></svg><span class="nav-text">Tasks &amp; Events</span></button>
+        <div class="nav-label"><span class="nav-text">Review</span></div>
+        <button class="nav-item" data-page="analytics" title="Analytics"><svg class="ic"><use href="#i-chart"/></svg><span class="nav-text">Analytics</span></button>
+        <button class="nav-item" data-page="insights" title="DayForm Insights"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-text">Insights</span><span class="nav-count nav-text" id="insightCount" hidden>0</span></button>
         <div class="nav-label"><span class="nav-text">Library</span></div>
         <button class="nav-item" data-page="templates" title="Templates"><svg class="ic"><use href="#i-template"/></svg><span class="nav-text">Templates</span><span class="nav-count nav-text" id="templateCount">0</span></button>
       </nav>
@@ -107,11 +117,18 @@
           </div>
           <button class="btn primary" id="dashboardAdd"><svg class="ic"><use href="#i-plus"/></svg>Add activity</button>
         </header>
+        <div id="dashBanners"></div>
+        <div class="stat-strip" id="statStrip" aria-label="Today at a glance"></div>
         <div class="dash-grid">
           <div class="dash-main">
             <section class="upnext-wrap" id="upNext" aria-live="polite"></section>
+            <section class="block attention-block" id="attentionBlock" hidden>
+              <div class="block-head"><h2>Needs attention</h2><span class="muted" id="attentionSub"></span></div>
+              <div id="attentionList" class="agenda"></div>
+            </section>
             <section class="block">
               <div class="block-head"><h2>Today</h2><span class="muted" id="todayPretty"></span><button class="link-btn" data-goto="schedule">Open schedule<svg class="ic"><use href="#i-arrow-right"/></svg></button></div>
+              <div id="dayStrip" class="day-strip-wrap"></div>
               <div id="todayTimeline" class="agenda"></div>
             </section>
             <section class="block">
@@ -125,6 +142,10 @@
                 <div class="ring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="ring-track" cx="28" cy="28" r="24"/><circle class="ring-fill" id="progressRing" cx="28" cy="28" r="24"/></svg><span id="progressPercent">0%</span></div>
                 <div><h2 class="progress-title" id="progressTitle">No activities yet</h2><p class="muted" id="progressNote">Start with one small win.</p></div>
               </div>
+            </section>
+            <section class="block" id="insightTeaserBlock">
+              <div class="block-head"><h2>DayForm Insights</h2><button class="link-btn" data-goto="insights">See all</button></div>
+              <div class="rows" id="insightTeaser"></div>
             </section>
             <section class="block">
               <div class="block-head"><h2>Coming up</h2></div>
@@ -152,7 +173,7 @@
             <button class="icon-btn bordered" id="nextPeriod" aria-label="Next"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
             <strong id="periodLabel" class="period-label"></strong>
           </div>
-          <div class="seg" role="tablist" aria-label="Calendar view"><button class="view-btn" data-view="day">Day</button><button class="view-btn active" data-view="week">Week</button><button class="view-btn" data-view="month">Month</button></div>
+          <div class="seg" role="group" aria-label="Calendar view"><button class="view-btn" data-view="day" aria-pressed="false">Day</button><button class="view-btn active" data-view="week" aria-pressed="true">Week</button><button class="view-btn" data-view="month" aria-pressed="false">Month</button></div>
           <div class="filter-chips" id="categoryFilter" role="group" aria-label="Filter by category">
             <button class="fchip active" data-filter="all">All</button>
             <button class="fchip cat-academic" data-filter="Academic"><i></i>Academic</button>
@@ -163,6 +184,12 @@
             <button class="fchip cat-task" data-filter="Task"><i></i>Tasks</button>
             <button class="fchip cat-personal" data-filter="Personal"><i></i>Personal</button>
           </div>
+        </div>
+        <div class="cal-tools">
+          <label class="search-field sm"><svg class="ic"><use href="#i-search"/></svg><input id="calSearch" placeholder="Filter by title or place" aria-label="Filter activities by title or place" autocomplete="off" /></label>
+          <label class="mini-select"><span class="sr-only">Status</span><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Not done</option><option value="done">Done</option><option value="conflict">Conflicts only</option></select></label>
+          <label class="mini-select"><span class="sr-only">Jump to date</span><input type="date" id="jumpDate" aria-label="Jump to date" /></label>
+          <span class="cal-hint" id="calHint">Drag to move · drag the bottom edge to resize · click empty space to add</span>
         </div>
         <div class="cal-surface" id="calendarSurface"></div>
       </section>
@@ -188,6 +215,24 @@
         <div class="template-grid" id="templateGrid"></div>
       </section>
 
+      <!-- ANALYTICS -->
+      <section class="page" id="page-analytics">
+        <header class="page-head compact">
+          <div><h1>Analytics</h1><p class="page-sub" id="anaSub">How your plans turn into finished work.</p></div>
+          <div class="head-actions"><div class="seg" role="group" aria-label="Range"><button id="anaWeek" class="active" aria-pressed="true">Week</button><button id="anaMonth" aria-pressed="false">Month</button></div></div>
+        </header>
+        <div class="cal-nav ana-nav"><button class="icon-btn bordered" id="anaPrev" aria-label="Previous period"><svg class="ic"><use href="#i-chevron-left"/></svg></button><button class="btn secondary sm" id="anaToday">This period</button><button class="icon-btn bordered" id="anaNext" aria-label="Next period"><svg class="ic"><use href="#i-chevron-right"/></svg></button><strong id="anaLabel" class="period-label"></strong></div>
+        <div id="analyticsBody"></div>
+      </section>
+
+      <!-- INSIGHTS -->
+      <section class="page" id="page-insights">
+        <header class="page-head compact">
+          <div><h1>DayForm Insights</h1><p class="page-sub">Suggestions from your own schedule. Everything is calculated on this device.</p></div>
+        </header>
+        <div id="insightsBody" class="insights"></div>
+      </section>
+
       <!-- PLANNERS -->
       <section class="page" id="page-academic"><header class="page-head compact"><div><h1>Academic planner</h1><p class="page-sub">Keep classes, study sessions and deadlines in sync.</p></div><button class="btn primary" data-add-category="Academic"><svg class="ic"><use href="#i-plus"/></svg>Add class</button></header><div class="planner" id="academicContent"></div></section>
       <section class="page" id="page-workout"><header class="page-head compact"><div><h1>Workout planner</h1><p class="page-sub">Build a training rhythm that works for you.</p></div><button class="btn primary" data-add-category="Workout"><svg class="ic"><use href="#i-plus"/></svg>Add workout</button></header><div class="planner" id="workoutContent"></div></section>
@@ -205,10 +250,19 @@
               <div class="seg" id="themeSeg"><button data-theme-choice="light"><svg class="ic xs"><use href="#i-sun"/></svg>Light</button><button data-theme-choice="dark"><svg class="ic xs"><use href="#i-moon"/></svg>Dark</button><button data-theme-choice="system"><svg class="ic xs"><use href="#i-monitor"/></svg>System</button></div></div>
           </div>
           <div class="settings-group">
+            <h2>Planning</h2>
+            <div class="settings-row"><div><strong>Your day</strong><small>Free time and utilization are measured inside this window.</small></div>
+              <div class="inline-fields"><label>From<input type="time" id="dayStart" value="06:00"></label><label>To<input type="time" id="dayEnd" value="22:00"></label></div></div>
+          </div>
+          <div class="settings-group">
             <h2>Workspace data</h2>
             <p class="muted">Your activities and templates are saved locally in this browser.</p>
-            <div class="settings-row"><div><strong>Export your data</strong><small>Download a backup of your activities and templates.</small></div><button class="btn secondary" id="backupData"><svg class="ic"><use href="#i-download"/></svg>Export JSON</button></div>
-            <div class="settings-row"><div><strong>Reset sample data</strong><small>Restore the original example schedule and templates.</small></div><button class="btn danger" id="resetData">Reset workspace</button></div>
+            <div class="settings-row"><div><strong>Storage status</strong><small id="storageStatus">Checking…</small></div></div>
+            <div class="settings-row"><div><strong>Export your data</strong><small id="backupInfo">Download a backup of your activities and templates.</small></div><button class="btn secondary" id="backupData"><svg class="ic"><use href="#i-download"/></svg>Export JSON</button></div>
+            <div class="settings-row"><div><strong>Restore from a backup</strong><small>Choose a DayForm JSON file. It is validated and previewed before anything changes.</small></div><button class="btn secondary" id="importData"><svg class="ic"><use href="#i-upload"/></svg>Import JSON</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+            <div class="settings-row"><div><strong>Undo last big change</strong><small id="snapshotInfo">No safety snapshot yet.</small></div><button class="btn secondary" id="restoreSnapshot" disabled><svg class="ic"><use href="#i-undo"/></svg>Restore snapshot</button></div>
+            <div class="settings-row"><div><strong>Reset sample data</strong><small>Restore the original example schedule and templates. A snapshot is saved first.</small></div><button class="btn danger" id="resetData">Reset workspace</button></div>
+            <details class="shortcuts"><summary>Keyboard shortcuts</summary><dl><dt><kbd>N</kbd></dt><dd>New activity</dd><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Search</dd><dt><kbd>T</kbd></dt><dd>Jump to today (schedule)</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next period (schedule)</dd><dt><kbd>D</kbd> <kbd>W</kbd> <kbd>M</kbd></dt><dd>Day / week / month view</dd></dl></details>
             <p class="settings-footnote">Dayform uses browser localStorage. Connect a backend such as Supabase before deploying for multi-user accounts and cloud synchronization.</p>
           </div>
         </div>
@@ -227,10 +281,14 @@
         <label class="field">Date<input id="activityDate" type="date"><span class="field-error"></span></label>
         <label class="field">Start time<input id="activityStart" type="time" value="09:00"><span class="field-error"></span></label>
         <label class="field">End time<input id="activityEnd" type="time" value="10:00"><span class="field-error"></span></label>
+        <label class="field"><span class="lbl">Repeat</span><select id="activityRepeat"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekdays">Every weekday</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></label>
+        <label class="field" id="untilField" hidden><span class="lbl">Repeat until <span class="optional">Optional</span></span><input id="activityUntil" type="date"><span class="field-error"></span></label>
+        <div class="inline-note info full" id="activitySeriesNote" hidden></div>
         <div class="inline-note full" id="activityConflict" hidden></div>
         <label class="field full"><span class="lbl">Location <span class="optional">Optional</span></span><input id="activityLocation" placeholder="Room, gym, home…" autocomplete="off"></label>
         <label class="field full"><span class="lbl">Notes <span class="optional">Optional</span></span><textarea id="activityNotes" rows="2" placeholder="Add any useful details…"></textarea></label>
-        <label class="check-field full"><input type="checkbox" id="activityCompleted"><span>Mark as completed</span></label>
+        <label class="check-field full" id="completedField"><input type="checkbox" id="activityCompleted"><span>Mark as completed</span></label>
+        <div class="quick-move full" id="quickMove" hidden><span>Reschedule</span><button type="button" class="btn secondary sm" data-qm="1">Tomorrow</button><button type="button" class="btn secondary sm" data-qm="7">Next week</button><button type="button" class="btn secondary sm" id="duplicateActivity"><svg class="ic xs"><use href="#i-copy"/></svg>Duplicate</button></div>
       </div></div>
       <div class="modal-footer"><button type="button" class="btn danger hidden" id="deleteActivity"><svg class="ic"><use href="#i-trash"/></svg>Delete</button><span></span><button type="button" class="btn secondary" data-close="activityModal">Cancel</button><button class="btn primary" type="submit">Save activity</button></div>
     </form>
@@ -295,7 +353,21 @@
   <!-- CONFIRM -->
   <div class="modal-backdrop top" id="confirmModal"><div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="modal-body confirm-body"><h2 id="confirmTitle">Are you sure?</h2><p id="confirmMessage"></p></div>
-    <div class="modal-footer"><span></span><button class="btn secondary" id="confirmCancel">Cancel</button><button class="btn primary" id="confirmOk">Confirm</button></div>
+    <div class="modal-footer"><span></span><button class="btn secondary" id="confirmCancel">Cancel</button><button class="btn secondary hidden" id="confirmExtra"></button><button class="btn primary" id="confirmOk">Confirm</button></div>
+  </div></div>
+
+  <!-- IMPORT PREVIEW -->
+  <div class="modal-backdrop" id="importModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-header"><h2 id="importTitle">Import backup</h2><button class="icon-btn" data-close="importModal" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <div class="review" id="importSummary"></div>
+      <div id="importProblems"></div>
+      <div class="field-label" style="margin:14px 0 8px">How should it be applied?</div>
+      <div class="opt-cards" data-seg="importMode"><button type="button" data-value="merge" class="active"><strong>Merge</strong><small>Keep my current data and add what's new.</small></button><button type="button" data-value="replace"><strong>Replace</strong><small>Swap everything for the file's contents.</small></button></div>
+      <input type="hidden" id="importMode" value="merge">
+      <p class="cp-note">A safety snapshot of your current data is saved first, so you can undo this from Settings.</p>
+    </div>
+    <div class="modal-footer"><span></span><button type="button" class="btn secondary" data-close="importModal">Cancel</button><button type="button" class="btn primary" id="importConfirm">Import</button></div>
   </div></div>
 
   <!-- SEARCH -->
@@ -304,7 +376,10 @@
     <div class="search-results" id="searchResults"></div>
   </div></div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="logic.js"></script>
   <script src="app.js"></script>
+  <script src="analytics.js"></script>
+  <script src="data-tools.js"></script>
 </body>
 </html>
