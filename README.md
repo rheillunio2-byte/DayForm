@@ -89,40 +89,27 @@ DayForm is designed for students, fitness enthusiasts, busy individuals, and any
 
 # 🛠️ Technologies Used
 
-> Update this section if the project's implemented technology stack differs from the list below.
+DayForm is a **static, dependency-free web app**: vanilla HTML, CSS and JavaScript, no build step.
 
-## Frontend Development
+- `dayform/index.html` — markup and inline SVG icon sprite
+- `dayform/styles.css` — design system (light/dark tokens, responsive layout)
+- `dayform/logic.js` — pure, unit-tested logic: dates, recurrence, conflicts, validation, analytics, DayForm Insights
+- `dayform/app.js` — UI: dashboard, calendar (drag to move/resize), activities, templates, planners, search
+- `dayform/analytics.js` — Analytics and Insights pages (plain HTML/CSS charts)
+- `dayform/data-tools.js` — JSON backup/restore, snapshots, reset, settings
+- Data lives in browser `localStorage` (`dayform-data-v1`, schema 2, backward compatible with earlier saves)
 
-- React
-- TypeScript
-- HTML5
-- CSS3
-- Tailwind CSS
+## Tests
 
-## Development and Build Tools
+```bash
+node --test "tests/*.test.js"                       # unit tests, no dependencies
+cd dayform && python3 -m http.server 8123           # serve the app
+node tests/e2e.cjs http://localhost:8123/ /tmp      # optional browser test; needs Playwright installed
+```
 
-- Vite
-- npm
-- Node.js
+## Deploying on Vercel
 
-## Interface and Interaction
-
-- Lucide Icons
-- Responsive design principles
-- Reusable React components
-
-## Schedule and Date Handling
-
-- Calendar and timeline components
-- Date and time utilities
-- Recurring schedule logic
-
-## Development Tools
-
-- Visual Studio Code
-- Git
-- GitHub
-- Modern Web Browser
+No build command. Either set the project **Root Directory** to `dayform`, or keep the repo root and use the included `vercel.json` (`outputDirectory: dayform`).
 
 ---
 
